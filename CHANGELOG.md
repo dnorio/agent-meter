@@ -12,6 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Public README badges: remove the broken links to internal Jenkins and Sonar hosts and the
   Sonar token embedded in those URLs, which were unreachable outside the project network and
   exposed a credential in a public file.
+### Changed
+
+- Declare `rust-version = "1.97"` in the workspace manifest and in every crate, and correct the
+  documented requirement. `README.md`, `CONTRIBUTING.md` and the built-in docs page said Rust
+  `1.75+`, which no toolchain could satisfy: cargo cannot even parse the v4 `Cargo.lock` before
+  1.83, and `sqlx` 0.9 requires 1.94. Cargo now reports the real minimum up front instead of
+  failing later with an unrelated error.
 
 ## [0.1.10] - 2026-10-03
 
