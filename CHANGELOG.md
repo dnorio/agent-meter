@@ -7,11 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
+### Added
 
-- Public README badges: remove the broken links to internal Jenkins and Sonar hosts and the
-  Sonar token embedded in those URLs, which were unreachable outside the project network and
-  exposed a credential in a public file.
+- `GET /openapi.json` now describes every REST endpoint the collector mounts. Ten report and search
+  endpoints were missing, among them `/reports/calls-over-time`, `/reports/top-mcp-servers` and
+  `/api/search`, which the README already pointed at. Shared query parameters are declared once under
+  `components.parameters` and referenced from the endpoints.
+- `scripts/ci/check-openapi-coverage.sh` fails when a mounted endpoint has no entry in the spec. It
+  runs in the `cargo-test` CI job and is listed in the CONTRIBUTING validation steps, so the spec can
+  no longer drift from the router unnoticed.
+
 ### Changed
 
 - `install.sh` and `install.ps1` now check the installed Rust toolchain against the required
@@ -22,15 +27,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `1.75+`, which no toolchain could satisfy: cargo cannot even parse the v4 `Cargo.lock` before
   1.83, and `sqlx` 0.9 requires 1.94. Cargo now reports the real minimum up front instead of
   failing later with an unrelated error.
-### Added
 
-- `GET /openapi.json` now describes every REST endpoint the collector mounts. Ten report and search
-  endpoints were missing, among them `/reports/calls-over-time`, `/reports/top-mcp-servers` and
-  `/api/search`, which the README already pointed at. Shared query parameters are declared once under
-  `components.parameters` and referenced from the endpoints.
-- `scripts/ci/check-openapi-coverage.sh` fails when a mounted endpoint has no entry in the spec. It
-  runs in the `cargo-test` CI job and is listed in the CONTRIBUTING validation steps, so the spec can
-  no longer drift from the router unnoticed.
+### Fixed
+
+- Public README badges: remove the broken links to internal Jenkins and Sonar hosts and the
+  Sonar token embedded in those URLs, which were unreachable outside the project network and
+  exposed a credential in a public file.
 - `GET /api/search` no longer answers HTTP 500 when the query contains characters that are not
   valid FTS5 syntax (for example `NEAR(`, `):(` or a NUL byte). The SQLite backend retries the
   search with every term quoted — the same input still matches literally — and reports a client
